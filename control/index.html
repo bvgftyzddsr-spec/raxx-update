@@ -424,19 +424,42 @@ async function publishLive(obj) {
 
 async function pollRemote() {
   try {
-    const res = await fetch(CFG_URL + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const r = await res.json();
-    const on = r.enabled === false ? 'موقوف' : 'يعمل';
-    const n = r.notice ? 'نعم' : 'لا';
-    const b = (r.broadcast && r.broadcast.text) ? 'نعم' : 'لا';
-    $('sRemote').innerHTML =
-      `${on} · ${r.latestVersionName || '—'} (${r.latestVersionCode || 0})` +
-      ` · إشعار: ${n} · رسالة: ${b}` +
-      (r.force ? ' · <span style="color:#f59e0b">إجباري</span>' : '');
+    const res = await fetch(`https://ntfy.sh/${LIVE_TOPIC}/json?poll=1&since=all`,
+      { cache: 'no-store' });
+    const text = await res.text();
+    let best = null, bestStamp = -1;
+    text.split('\n').forEach((line) => {
+      if (!line.trim()) return;
+      try {
+        const ev = JSON.parse(line);
+        if (!ev.message) return;
+        const outer = JSON.parse(ev.message);
+        if (!outer.p) return;
+        const c = JSON.parse(outer.p);
+        const st = c.updatedAt || 0;
+        if (st >= bestStamp) { bestStamp = st; best = c; }
+      } catch (e) {}
+    });
+    if (best) { renderRemote(best); return; }
+    throw new Error('empty');
   } catch (e) {
-    $('sRemote').textContent = 'تعذر القراءة (كاش)';
+    try {
+      const res = await fetch(CFG_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      renderRemote(await res.json());
+    } catch (e2) {
+      $('sRemote').textContent = 'تعذر القراءة';
+    }
   }
+}
+
+function renderRemote(r) {
+  const on = r.enabled === false ? 'موقوف' : 'يعمل';
+  const n = r.notice ? 'نعم' : 'لا';
+  const b = (r.broadcast && r.broadcast.text) ? 'نعم' : 'لا';
+  $('sRemote').innerHTML =
+    `${on} · ${r.latestVersionName || '—'} (${r.latestVersionCode || 0})` +
+    ` · إشعار: ${n} · رسالة: ${b}` +
+    (r.force ? ' · <span style="color:#f59e0b">إجباري</span>' : '');
 }
 
 function render() {
