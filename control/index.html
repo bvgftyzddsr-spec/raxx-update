@@ -149,6 +149,7 @@
       </div>
       <label>ملف APK (اختياري)</label>
       <input id="vFile" type="file" accept=".apk,application/vnd.android.package-archive">
+      <div class="note" style="margin-top:6px">عند اختيار ملف: تُفتح صفحة الإصدار لرفعه (GitHub يمنع الرفع المباشر للملفات الكبيرة)، واللوحة تكتشفه وتنشره تلقائيًا.</div>
       <div class="bar" id="vBarWrap" hidden><i id="vBar"></i></div>
       <label>أو رابط التحميل المباشر</label>
       <input id="vUrl" type="url" placeholder="https://github.com/.../RaxX.apk">
@@ -159,6 +160,16 @@
       </label>
       <div class="row" style="margin-top:12px">
         <button class="btn" id="publishBtn">نشر التحديث للجميع</button>
+      </div>
+      <div id="uploadBox" hidden style="margin-top:12px;padding:12px;border-radius:12px;
+           border:1px dashed rgba(34,211,238,.45);background:rgba(34,211,238,.06)">
+        <div style="font-size:12px;font-weight:800;margin-bottom:6px">📤 رفع ملف APK</div>
+        <div class="note" id="uploadHint"></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn small ghost" id="openReleaseBtn">فتح صفحة الرفع</button>
+          <button class="btn small" id="checkAssetBtn">تحقق من الرفع</button>
+        </div>
+        <div id="uploadState" class="note" style="margin-top:8px"></div>
       </div>
     </div>
 
@@ -404,50 +415,102 @@ function uploadAsset(releaseId, file, onProgress) {
   });
 }
 
+let pending = null;
+let pollTimer = null;
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+async function findApkAsset(tag) {
+  const rel = await apiJson('GET', `/repos/${OWNER}/${REPO}/releases/tags/${encodeURIComponent(tag)}`);
+  const list = (rel.assets || []).filter((a) => /\.apk$/i.test(a.name));
+  list.sort((a, b) => (b.size || 0) - (a.size || 0));
+  return list[0] || null;
+}
+
+async function finishPublish(apkUrl) {
+  await saveConfig({
+    latestVersionCode: pending.code,
+    latestVersionName: pending.name,
+    apkUrl: apkUrl,
+    force: pending.force,
+    message: pending.msg || ('تحديث ' + pending.name),
+    updatedAt: Math.floor(Date.now() / 1000)
+  }, 'release ' + pending.name);
+  loadReleases();
+  toast('تم نشر الإصدار ' + pending.name + ' للجميع 🚀');
+}
+
+async function checkAsset(manual) {
+  if (!pending) { toast('لا يوجد رفع معلّق'); return; }
+  try {
+    if (manual) $('uploadState').textContent = 'جارٍ التحقق…';
+    const asset = await findApkAsset(pending.tag);
+    if (!asset) {
+      if (manual) $('uploadState').textContent = 'لم يُرفع الملف بعد على صفحة الإصدار.';
+      return;
+    }
+    stopPolling();
+    $('uploadState').textContent = 'تم العثور على الملف ✓ جارٍ النشر…';
+    await finishPublish(asset.browser_download_url);
+    $('uploadState').textContent = 'تم نشر التحديث للجميع 🚀';
+    pending = null;
+    setTimeout(() => { $('uploadBox').hidden = true; }, 2500);
+  } catch (e) {
+    $('uploadState').textContent = 'تعذر التحقق: ' + e.message;
+  }
+}
+
+function startPolling() {
+  stopPolling();
+  $('uploadState').textContent = 'بانتظار رفع الملف… (تحقق تلقائي كل 3 ثوانٍ)';
+  pollTimer = setInterval(() => checkAsset(false), 3000);
+}
+
 async function publish() {
   const code = parseInt($('vCode').value, 10);
   const name = $('vName').value.trim();
   const force = $('vForce').checked;
   const msg = $('vMsg').value.trim();
   const file = $('vFile').files[0];
-  let apkUrl = $('vUrl').value.trim() || cfg.apkUrl || '';
+  let apkUrl = $('vUrl').value.trim();
   if (!code || !name) { toast('أدخل رقم الإصدار واسمه'); return; }
   if (!file && !apkUrl) { toast('اختر ملف APK أو الصق رابط التحميل'); return; }
 
   const btn = $('publishBtn');
   btn.disabled = true;
+  let tab = null;
   try {
     if (file) {
+      tab = window.open('about:blank', '_blank');
       const tag = 'v' + code;
       const rel = await ensureRelease(tag, name, msg);
       for (const a of (rel.assets || [])) {
-        if (a.name === file.name) {
+        if (/\.apk$/i.test(a.name)) {
           await gh('DELETE', `/repos/${OWNER}/${REPO}/releases/assets/${a.id}`);
         }
       }
-      $('vBarWrap').hidden = false;
-      $('vBar').style.width = '2%';
-      const asset = await uploadAsset(rel.id, file, (p) => {
-        $('vBar').style.width = Math.max(2, Math.round(p * 100)) + '%';
-      });
-      $('vBar').style.width = '100%';
-      apkUrl = asset.browser_download_url;
+      pending = { tag, code, name, force, msg };
+      const editUrl = `https://github.com/${OWNER}/${REPO}/releases/edit/${encodeURIComponent(tag)}`;
+      $('uploadBox').hidden = false;
+      $('uploadHint').innerHTML =
+        `ارفع الملف <b class="mono">${file.name}</b> في صفحة الإصدار التي فُتحت، ` +
+        `وسيتم اكتشافه وتنزيله للجميع تلقائيًا.`;
+      $('openReleaseBtn').onclick = () => window.open(editUrl, '_blank');
+      if (tab) tab.location.href = editUrl; else window.open(editUrl, '_blank');
+      startPolling();
+      return;
     }
-    await saveConfig({
-      latestVersionCode: code,
-      latestVersionName: name,
-      apkUrl: apkUrl,
-      force: force,
-      message: msg || ('تحديث ' + name),
-      updatedAt: Math.floor(Date.now() / 1000)
-    }, 'release ' + name);
-    loadReleases();
-    toast('تم نشر الإصدار ' + name + ' للجميع 🚀');
+    pending = { code, name, force, msg };
+    $('vBarWrap').hidden = true;
+    await finishPublish(apkUrl);
+    pending = null;
   } catch (e) {
+    if (tab) { try { tab.close(); } catch (x) {} }
     toast('فشل النشر: ' + e.message, 5000);
   } finally {
     btn.disabled = false;
-    setTimeout(() => { $('vBarWrap').hidden = true; $('vBar').style.width = '0'; }, 1200);
   }
 }
 
@@ -457,6 +520,7 @@ function bind() {
   $('logoutBtn').onclick = () => logout();
 
   $('publishBtn').onclick = publish;
+  $('checkAssetBtn').onclick = () => checkAsset(true);
 
   $('bSendBtn').onclick = async () => {
     const text = $('bText').value.trim();
