@@ -5,11 +5,11 @@
   "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v75/RaxX_v32.apk",
   "force": true,
   "message": "تم ايقاف موئقت",
-  "notice": "هلا",
+  "notice": "",
   "banner": {
     "text": "هلااا",
     "url": ""
   },
   "bannerUrl": "",
-  "updatedAt": 1796729935
+  "updatedAt": 1796729951
 }
