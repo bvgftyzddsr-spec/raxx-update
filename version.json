@@ -5,5 +5,16 @@
   "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v75/RaxX_v32.apk",
   "force": true,
   "message": "تحديث إجباري 🔥 إصدار 4.2.7 — لوحة تحكم جديدة، رسائل مباشرة، وتقوية الحماية. حمّل الآن 🟢👇",
-  "notice": ""
+  "notice": "إشعار تجريبي",
+  "banner": {
+    "text": "اختبار الشريط العلوي — راكس",
+    "url": "https://t.me/RAX_VIP"
+  },
+  "bannerUrl": "https://t.me/RAX_VIP",
+  "broadcast": {
+    "id": "test1796728138",
+    "title": "اختبار الإدارة",
+    "text": "هذه رسالة تجريبية من لوحة التحكم",
+    "url": "https://t.me/RAX_VIP"
+  }
 }
