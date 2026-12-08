@@ -3,13 +3,10 @@
   "latestVersionCode": 75,
   "latestVersionName": "4.2.7",
   "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v75/RaxX_v32.apk",
-  "force": true,
+  "force": false,
   "message": "تم ايقاف موئقت",
   "notice": "",
-  "banner": {
-    "text": "هلااا",
-    "url": ""
-  },
+  "banner": "",
   "bannerUrl": "",
-  "updatedAt": 1796729951
+  "updatedAt": 1796729985
 }
