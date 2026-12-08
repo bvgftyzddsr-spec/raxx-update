@@ -108,6 +108,9 @@
     <div class="hint">الصق توكن GitHub (صلاحية Contents: Read &amp; Write على مستودع التحديث).</div>
     <label>GitHub Token</label>
     <input id="token" type="password" placeholder="ghp_... / github_pat_..." autocomplete="off">
+    <label>مفتاح التحكم اللحظي (مرة واحدة)</label>
+    <input id="sigKey" type="password" placeholder="51ed3e7f..." autocomplete="off">
+    <div class="note">هذا المفتاح يوقّع الأوامر قبل إرسالها، ويُخزَّن في متصفحك فقط.</div>
     <div class="row" style="margin-top:12px">
       <button class="btn" id="loginBtn">دخول</button>
     </div>
@@ -229,10 +232,14 @@ const REPO  = 'raxx-update';
 const BRANCH= 'main';
 const API   = 'https://api.github.com';
 const CFG_URL = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/version.json`;
+const LIVE_TOPIC = 'raxx_ctrl_a730547ca928';
+const LIVE_URL = `https://ntfy.sh/${LIVE_TOPIC}`;
 
 const $ = (id) => document.getElementById(id);
 let token = '';
 try { token = localStorage.getItem('rax_gh_token') || ''; } catch (e) {}
+let sigKey = '';
+try { sigKey = localStorage.getItem('rax_sig') || ''; } catch (e) {}
 let cfg = {};
 let cfgSha = '';
 
@@ -355,13 +362,18 @@ async function saveConfig(patch, msg) {
     cfgSha = data.content ? data.content.sha : cfgSha;
     break;
   }
+  const liveOk = await publishLive(cfg);
   purge();
   render();
   pollRemote();
   const fresh = await waitFresh(cfg.updatedAt);
-  toast(fresh
-    ? 'تم الحفظ ✓ وصل للتطبيقات خلال ثوانٍ'
-    : 'تم الحفظ، لكن CDN متأخر قليلًا — جرّب الحفظ مرة أخرى أو انتظر دقيقة', fresh ? 2600 : 6000);
+  if (liveOk) {
+    toast('تم ✓ وصل للأجهزة لحظيًا');
+  } else if (!sigKey) {
+    toast('تم الحفظ في GitHub، لكن التحكم اللحظي غير مفعّل — أدخل مفتاح التوقيع أعلى الصفحة', 6000);
+  } else {
+    toast(fresh ? 'تم الحفظ ✓ (الاحتياطي)' : 'تم الحفظ، لكن التوصيل متأخر قليلًا', 5000);
+  }
 }
 
 async function waitFresh(stamp) {
@@ -386,6 +398,28 @@ function purge() {
     fetch(`https://purge.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/version.json`,
       { mode: 'no-cors' });
   } catch (e) {}
+}
+
+/** Signed publish on the instant channel (ntfy + HMAC-SHA256). */
+async function publishLive(obj) {
+  if (!sigKey) return false;
+  try {
+    const enc = new TextEncoder();
+    const payload = JSON.stringify(obj);
+    const key = await crypto.subtle.importKey(
+      'raw', enc.encode(sigKey), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const buf = await crypto.subtle.sign('HMAC', key, enc.encode(payload));
+    const sig = [...new Uint8Array(buf)]
+      .map((b) => b.toString(16).padStart(2, '0')).join('');
+    const res = await fetch(LIVE_URL, {
+      method: 'POST',
+      headers: { 'Cache': 'yes' },
+      body: JSON.stringify({ p: payload, s: sig })
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
 }
 
 async function pollRemote() {
@@ -582,7 +616,13 @@ async function publish() {
 }
 
 function bind() {
-  $('loginBtn').onclick = () => { token = $('token').value.trim(); login(); };
+  $('loginBtn').onclick = () => {
+    token = $('token').value.trim();
+    sigKey = $('sigKey').value.trim() || sigKey;
+    if (sigKey) localStorage.setItem('rax_sig', sigKey);
+    if (token) localStorage.setItem('rax_gh_token', token);
+    login();
+  };
   $('token').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
   $('logoutBtn').onclick = () => logout();
 
@@ -655,6 +695,7 @@ function bind() {
 }
 
 bind();
+if (sigKey) { $('sigKey').value = sigKey; }
 if (token) { $('token').value = token; login(false); } else { net(false, 'غير متصل'); }
 </script>
 </body>
