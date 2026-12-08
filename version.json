@@ -1,5 +1,5 @@
 {
-  "enabled": false,
+  "enabled": true,
   "latestVersionCode": 75,
   "latestVersionName": "4.2.7",
   "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v75/RaxX_v32.apk",
@@ -11,5 +11,5 @@
     "url": ""
   },
   "bannerUrl": "",
-  "updatedAt": 1796729719
+  "updatedAt": 1796729758
 }
