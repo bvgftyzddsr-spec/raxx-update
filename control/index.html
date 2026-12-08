@@ -124,12 +124,13 @@
 
     <div class="card">
       <h2>📡 حالة التطبيق</h2>
-      <div class="hint">التحكم الفوري بكل الأجهزة المثبتة.</div>
+      <div class="hint">التحكم الفوري بكل الأجهزة المثبتة — يوصل خلال 10 ثوانٍ بعد الحفظ.</div>
       <div class="kv"><span>التطبيق</span><b id="sEnabled">—</b></div>
       <div class="kv"><span>الإصدار المنشور</span><b id="sVersion">—</b></div>
       <div class="kv"><span>تحديث إجباري</span><b id="sForce">—</b></div>
       <div class="kv"><span>تحميلات آخر إصدار</span><b id="sDownloads">—</b></div>
       <div class="kv"><span>آخر تحديث للإعدادات</span><b id="sUpdated">—</b></div>
+      <div class="kv"><span>الحالة الحقيقية على الإنترنت</span><b id="sRemote">—</b></div>
       <div class="row" style="margin-top:12px">
         <button class="btn ok small" id="enableBtn">▶ تشغيل</button>
         <button class="btn bad small" id="disableBtn">⏸ إيقاف كامل</button>
@@ -297,6 +298,9 @@ async function login(showErrors = true) {
     net(true, user.login);
     toast('مرحبًا ' + user.login);
     loadReleases();
+    pollRemote();
+    clearInterval(window._remoteTimer);
+    window._remoteTimer = setInterval(pollRemote, 15000);
     return true;
   } catch (e) {
     net(false, 'فشل الاتصال');
@@ -326,16 +330,59 @@ async function loadConfig() {
 
 async function saveConfig(patch, msg) {
   Object.assign(cfg, patch);
-  const body = {
-    message: msg || 'control panel update',
-    content: b64enc(JSON.stringify(cfg, null, 2) + '\n'),
-    branch: BRANCH
-  };
-  if (cfgSha) body.sha = cfgSha;
-  const data = await apiJson('PUT', `/repos/${OWNER}/${REPO}/contents/version.json`, body);
-  cfgSha = data.content.sha;
+  const text = JSON.stringify(cfg, null, 2) + '\n';
+  let data = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const body = {
+      message: msg || 'control panel update',
+      content: b64enc(text),
+      branch: BRANCH
+    };
+    if (cfgSha) body.sha = cfgSha;
+    const res = await gh('PUT', `/repos/${OWNER}/${REPO}/contents/version.json`, body);
+    if (res.status === 409 || res.status === 422) {
+      // someone else wrote the file: refresh the sha and retry
+      const cur = await gh('GET', `/repos/${OWNER}/${REPO}/contents/version.json?ref=${BRANCH}`);
+      if (cur.ok) {
+        const d = await cur.json();
+        cfgSha = d.sha;
+        continue;
+      }
+    }
+    const raw = await res.text();
+    try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = {}; }
+    if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+    cfgSha = data.content ? data.content.sha : cfgSha;
+    break;
+  }
+  purge();
   render();
-  toast('تم الحفظ والتطبيق ✓');
+  pollRemote();
+  toast('تم الحفظ والتطبيق ✓ (يوصل للتطبيق خلال ثوانٍ)');
+}
+
+function purge() {
+  try {
+    fetch(`https://purge.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/version.json`,
+      { mode: 'no-cors' });
+  } catch (e) {}
+}
+
+async function pollRemote() {
+  try {
+    const res = await fetch(CFG_URL + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const r = await res.json();
+    const on = r.enabled === false ? 'موقوف' : 'يعمل';
+    const n = r.notice ? 'نعم' : 'لا';
+    const b = (r.broadcast && r.broadcast.text) ? 'نعم' : 'لا';
+    $('sRemote').innerHTML =
+      `${on} · ${r.latestVersionName || '—'} (${r.latestVersionCode || 0})` +
+      ` · إشعار: ${n} · رسالة: ${b}` +
+      (r.force ? ' · <span style="color:#f59e0b">إجباري</span>' : '');
+  } catch (e) {
+    $('sRemote').textContent = 'تعذر القراءة (كاش)';
+  }
 }
 
 function render() {
