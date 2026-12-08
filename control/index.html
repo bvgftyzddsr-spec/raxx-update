@@ -228,7 +228,7 @@ const OWNER = 'bvgftyzddsr-spec';
 const REPO  = 'raxx-update';
 const BRANCH= 'main';
 const API   = 'https://api.github.com';
-const CFG_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/version.json`;
+const CFG_URL = `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/version.json`;
 
 const $ = (id) => document.getElementById(id);
 let token = '';
@@ -358,7 +358,27 @@ async function saveConfig(patch, msg) {
   purge();
   render();
   pollRemote();
-  toast('تم الحفظ والتطبيق ✓ (يوصل للتطبيق خلال ثوانٍ)');
+  const fresh = await waitFresh(cfg.updatedAt);
+  toast(fresh
+    ? 'تم الحفظ ✓ وصل للتطبيقات خلال ثوانٍ'
+    : 'تم الحفظ، لكن CDN متأخر قليلًا — جرّب الحفظ مرة أخرى أو انتظر دقيقة', fresh ? 2600 : 6000);
+}
+
+async function waitFresh(stamp) {
+  for (let i = 0; i < 12; i++) {
+    try {
+      const res = await fetch(
+        `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@${BRANCH}/version.json?t=${Date.now()}`,
+        { cache: 'no-store' });
+      if (res.ok) {
+        const r = await res.json();
+        if (!stamp || r.updatedAt === stamp) return true;
+      }
+    } catch (e) {}
+    purge();
+    await new Promise((r) => setTimeout(r, 900));
+  }
+  return false;
 }
 
 function purge() {
