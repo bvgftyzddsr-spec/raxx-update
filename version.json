@@ -1,13 +1,13 @@
 {
   "enabled": true,
-  "latestVersionCode": 78,
-  "latestVersionName": "4.3.0",
-  "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v78/RaxX_v34.apk",
+  "latestVersionCode": 79,
+  "latestVersionName": "4.3.1",
+  "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v79/RaxX_v35.apk",
   "force": false,
-  "message": "إصدار 4.3.0 🟢 — التحكم صار لحظي (أقل من ثانيتين): إيقاف/تشغيل/رسائل من اللوحة توصل فورًا. حدّث الآن.",
+  "message": "إصدار 4.3.1 🟢 — التحكم اللحظي شغّال: أوقف/شغّل/أرسل رسالة من اللوحة وتوصل خلال ثانية. حدّث الآن.",
   "notice": "",
   "banner": "",
   "bannerUrl": "",
-  "updatedAt": 1796731420,
+  "updatedAt": 1796731623,
   "probe": "p1796730861"
 }
