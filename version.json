@@ -1,13 +1,13 @@
 {
-  "enabled": true,
+  "enabled": false,
   "latestVersionCode": 79,
   "latestVersionName": "4.3.1",
   "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v79/RaxX_v35.apk",
   "force": false,
-  "message": "إصدار 4.3.1 🟢 — التحكم اللحظي شغّال: أوقف/شغّل/أرسل رسالة من اللوحة وتوصل خلال ثانية. حدّث الآن.",
+  "message": "تم إيقاف التطبيق مؤقتًا من الإدارة.",
   "notice": "",
   "banner": "",
   "bannerUrl": "",
-  "updatedAt": 1796731623,
+  "updatedAt": 1796733072,
   "probe": "p1796730861"
 }
