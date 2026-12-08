@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة تحكم راكس</title>
+<style>
+  :root{
+    --bg:#060912; --card:#0d1424; --card2:#111a2e; --line:#1d2a44;
+    --text:#e8f0ff; --muted:#8fa3c4; --brand:#22d3ee; --brand2:#6366f1;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 600px at 80% -10%,rgba(34,211,238,.12),transparent 60%),
+      radial-gradient(900px 500px at 0% 110%,rgba(99,102,241,.14),transparent 60%),
+      var(--bg);
+    color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    min-height:100vh;
+  }
+  a{color:var(--brand);text-decoration:none}
+  header{
+    position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+    padding:14px 18px;background:rgba(6,9,18,.86);backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#04121a;
+    font-weight:900;font-size:18px;box-shadow:0 0 24px rgba(34,211,238,.35)}
+  header h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.2px}
+  header .sub{font-size:11px;color:var(--muted)}
+  .spacer{flex:1}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+  .dot.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .dot.off{background:var(--bad);box-shadow:0 0 10px var(--bad)}
+  .chip{font-size:11px;color:var(--muted);border:1px solid var(--line);
+    padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.02)}
+  main{max-width:1180px;margin:0 auto;padding:18px 14px 90px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid var(--line);border-radius:18px;padding:16px;
+    box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .card h2{margin:0 0 4px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .card .hint{font-size:11px;color:var(--muted);margin-bottom:12px}
+  .card.wide{grid-column:1/-1}
+  label{display:block;font-size:11.5px;color:var(--muted);margin:10px 0 5px}
+  input[type=text],input[type=number],input[type=password],input[type=url],textarea,select{
+    width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);
+    background:#0a1120;color:var(--text);font:inherit;outline:none}
+  input:focus,textarea:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 3px rgba(34,211,238,.10)}
+  textarea{resize:vertical;min-height:70px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1}
+  .btn{border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:13px;
+    color:#03131b;cursor:pointer;background:linear-gradient(135deg,var(--brand),#38bdf8);
+    box-shadow:0 10px 24px rgba(34,211,238,.22)}
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.ghost{background:rgba(34,211,238,.10);color:var(--brand);box-shadow:none;
+    border:1px solid rgba(34,211,238,.28)}
+  .btn.bad{background:linear-gradient(135deg,#ef4444,#f97316);color:#fff}
+  .btn.ok{background:linear-gradient(135deg,#22c55e,#16a34a);color:#04170b}
+  .btn.small{padding:8px 12px;font-size:12px;border-radius:10px}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:700}
+  .mono{direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);word-break:break-all}
+  .pill{font-size:10.5px;padding:3px 9px;border-radius:999px;border:1px solid}
+  .pill.on{color:#22c55e;border-color:rgba(34,197,94,.4);background:rgba(34,197,94,.08)}
+  .pill.off{color:#ef4444;border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.08)}
+  .rel{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:9px 0;border-bottom:1px dashed var(--line);font-size:12px}
+  .rel:last-child{border-bottom:0}
+  .rel .tag{font-weight:800;color:var(--brand)}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0f1a2f;border:1px solid rgba(34,211,238,.4);color:var(--text);
+    padding:11px 18px;border-radius:12px;font-size:12.5px;opacity:0;pointer-events:none;
+    transition:.25s;z-index:60;max-width:90vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #login{max-width:430px;margin:9vh auto;padding:0 14px}
+  #login .card{padding:22px}
+  .bar{height:8px;border-radius:999px;background:#0a1120;border:1px solid var(--line);overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),#22c55e);transition:.2s}
+  .note{font-size:11px;color:var(--muted);line-height:1.8}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .badge{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(99,102,241,.18);color:#a5b4fc;border:1px solid rgba(99,102,241,.35)}
+  @media(max-width:520px){header h1{font-size:14px} .card{padding:14px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">R</div>
+  <div>
+    <h1>لوحة تحكم راكس</h1>
+    <div class="sub">تحكم كامل · التحديثات · الرسائل المباشرة</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="chip"><span id="netDot" class="dot"></span> <span id="netText">غير متصل</span></span>
+  <button class="btn ghost small" id="logoutBtn" hidden>خروج</button>
+</header>
+
+<div id="login">
+  <div class="card">
+    <h2>🔐 دخول الإدارة</h2>
+    <div class="hint">الصق توكن GitHub (صلاحية Contents: Read &amp; Write على مستودع التحديث).</div>
+    <label>GitHub Token</label>
+    <input id="token" type="password" placeholder="ghp_... / github_pat_..." autocomplete="off">
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="loginBtn">دخول</button>
+    </div>
+    <div class="divider"></div>
+    <div class="note">
+      الرابط العام: <span class="mono">raw.githubusercontent.com/bvgftyzddsr-spec/raxx-update/main/version.json</span><br>
+      كل تعديل هنا يوصل للتطبيق تلقائيًا عند فتحه (أو خلال 5 دقائق أثناء الاستخدام).
+    </div>
+  </div>
+</div>
+
+<main id="app" hidden>
+  <div class="grid">
+
+    <div class="card">
+      <h2>📡 حالة التطبيق</h2>
+      <div class="hint">التحكم الفوري بكل الأجهزة المثبتة.</div>
+      <div class="kv"><span>التطبيق</span><b id="sEnabled">—</b></div>
+      <div class="kv"><span>الإصدار المنشور</span><b id="sVersion">—</b></div>
+      <div class="kv"><span>تحديث إجباري</span><b id="sForce">—</b></div>
+      <div class="kv"><span>تحميلات آخر إصدار</span><b id="sDownloads">—</b></div>
+      <div class="kv"><span>آخر تحديث للإعدادات</span><b id="sUpdated">—</b></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn ok small" id="enableBtn">▶ تشغيل</button>
+        <button class="btn bad small" id="disableBtn">⏸ إيقاف كامل</button>
+      </div>
+      <label>رسالة الإيقاف (تظهر للمستخدم)</label>
+      <input id="killMsg" type="text" placeholder="تم إيقاف التطبيق مؤقتًا من الإدارة">
+      <div class="divider"></div>
+      <div class="note">الإيقاف يمنع كل المستخدمين من استخدام التطبيق فورًا (زر إيقاف/تشغيل).</div>
+    </div>
+
+    <div class="card">
+      <h2>🚀 نشر تحديث</h2>
+      <div class="hint">ارفع APK جديد أو استخدم رابطًا جاهزًا.</div>
+      <div class="row">
+        <div><label>رقم الإصدار (versionCode)</label><input id="vCode" type="number" min="1"></div>
+        <div><label>اسم الإصدار</label><input id="vName" type="text" placeholder="4.2.8"></div>
+      </div>
+      <label>ملف APK (اختياري)</label>
+      <input id="vFile" type="file" accept=".apk,application/vnd.android.package-archive">
+      <div class="bar" id="vBarWrap" hidden><i id="vBar"></i></div>
+      <label>أو رابط التحميل المباشر</label>
+      <input id="vUrl" type="url" placeholder="https://github.com/.../RaxX.apk">
+      <label>رسالة التحديث</label>
+      <textarea id="vMsg" placeholder="تحديث إجباري 🔥 حمّل آخر إصدار الآن"></textarea>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px">
+        <input id="vForce" type="checkbox" style="width:auto"> تحديث إجباري
+      </label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="publishBtn">نشر التحديث للجميع</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>💬 رسالة مباشرة (Popup)</h2>
+      <div class="hint">تظهر داخل التطبيق فور فتحه — بدون تحديث.</div>
+      <label>العنوان</label>
+      <input id="bTitle" type="text" placeholder="رسالة من راكس">
+      <label>النص</label>
+      <textarea id="bText" placeholder="اكتب كلامك هنا..."></textarea>
+      <label>رابط زر اختياري</label>
+      <input id="bUrl" type="url" placeholder="https://t.me/RAX_VIP">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="bSendBtn">إرسال للجميع</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🏷️ شريط أعلى الشاشة</h2>
+      <div class="hint">شريط ثابت داخل الواجهة الرئيسية (بدون تحديث).</div>
+      <label>نص الشريط</label>
+      <input id="bnText" type="text" placeholder="عرض خاص اليوم 🔥">
+      <label>رابط عند الضغط (اختياري)</label>
+      <input id="bnUrl" type="url" placeholder="https://t.me/RAX_VIP">
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="bnSaveBtn">تثبيت الشريط</button>
+        <button class="btn ghost" id="bnClearBtn">إزالة الشريط</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📢 إشعار لمرة واحدة</h2>
+      <div class="hint">يظهر مرة واحدة لكل مستخدم بعد نشره.</div>
+      <label>نص الإشعار</label>
+      <textarea id="nText" placeholder="تم تفعيل ميزة جديدة..."></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="nSendBtn">نشر الإشعار</button>
+        <button class="btn ghost" id="nClearBtn">مسح الإشعار</button>
+      </div>
+    </div>
+
+    <div class="card wide">
+      <h2>📊 الإصدارات والتحميلات</h2>
+      <div class="hint">آخر الإصدارات على المستودع وعدد تحميلات كل ملف.</div>
+      <div id="releases">جارٍ التحميل…</div>
+    </div>
+
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const OWNER = 'bvgftyzddsr-spec';
+const REPO  = 'raxx-update';
+const BRANCH= 'main';
+const API   = 'https://api.github.com';
+const CFG_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/version.json`;
+
+const $ = (id) => document.getElementById(id);
+let token = '';
+try { token = localStorage.getItem('rax_gh_token') || ''; } catch (e) {}
+let cfg = {};
+let cfgSha = '';
+
+function toast(msg, ms = 2400) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+function net(ok, text) {
+  $('netDot').className = 'dot ' + (ok ? 'on' : 'off');
+  $('netText').textContent = text;
+}
+function b64enc(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64dec(b64) {
+  const bin = atob((b64 || '').replace(/\s/g, ''));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+async function gh(method, path, body) {
+  const res = await fetch(API + path, {
+    method,
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'Content-Type': 'application/json'
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  if (res.status === 401) {
+    logout('التوكن غير صحيح أو منتهي');
+    throw new Error('unauthorized');
+  }
+  return res;
+}
+
+async function apiJson(method, path, body) {
+  const res = await gh(method, path, body);
+  const text = await res.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch (e) { data = { raw: text }; }
+  if (!res.ok) throw new Error(data.message || data.error || ('HTTP ' + res.status));
+  return data;
+}
+
+async function login(showErrors = true) {
+  if (!token) { if (showErrors) toast('أدخل التوكن أولًا'); return false; }
+  try {
+    net(true, 'جارٍ الاتصال…');
+    const user = await apiJson('GET', '/user');
+    await loadConfig();
+    localStorage.setItem('rax_gh_token', token);
+    $('login').hidden = true;
+    $('app').hidden = false;
+    $('logoutBtn').hidden = false;
+    net(true, user.login);
+    toast('مرحبًا ' + user.login);
+    loadReleases();
+    return true;
+  } catch (e) {
+    net(false, 'فشل الاتصال');
+    if (showErrors) toast('فشل الدخول: ' + e.message);
+    return false;
+  }
+}
+
+function logout(msg) {
+  try { localStorage.removeItem('rax_gh_token'); } catch (e) {}
+  token = ''; cfg = {}; cfgSha = '';
+  $('app').hidden = true;
+  $('login').hidden = false;
+  $('logoutBtn').hidden = true;
+  net(false, 'غير متصل');
+  if (msg) toast(msg);
+}
+
+async function loadConfig() {
+  const res = await gh('GET', `/repos/${OWNER}/${REPO}/contents/version.json?ref=${BRANCH}`);
+  if (!res.ok) throw new Error('لا يمكن قراءة version.json');
+  const data = await res.json();
+  cfgSha = data.sha;
+  cfg = JSON.parse(b64dec(data.content));
+  render();
+}
+
+async function saveConfig(patch, msg) {
+  Object.assign(cfg, patch);
+  const body = {
+    message: msg || 'control panel update',
+    content: b64enc(JSON.stringify(cfg, null, 2) + '\n'),
+    branch: BRANCH
+  };
+  if (cfgSha) body.sha = cfgSha;
+  const data = await apiJson('PUT', `/repos/${OWNER}/${REPO}/contents/version.json`, body);
+  cfgSha = data.content.sha;
+  render();
+  toast('تم الحفظ والتطبيق ✓');
+}
+
+function render() {
+  $('sEnabled').innerHTML = cfg.enabled === false
+    ? '<span class="pill off">موقوف</span>' : '<span class="pill on">يعمل</span>';
+  $('sVersion').textContent = (cfg.latestVersionName || '—') + ' (' + (cfg.latestVersionCode || 0) + ')';
+  $('sForce').textContent = cfg.force ? 'نعم' : 'لا';
+  $('sUpdated').textContent = cfg.updatedAt
+    ? new Date(cfg.updatedAt * 1000).toLocaleString('ar') : '—';
+
+  $('vCode').value = cfg.latestVersionCode || '';
+  $('vName').value = cfg.latestVersionName || '';
+  $('vMsg').value = cfg.message || '';
+  $('vForce').checked = !!cfg.force;
+  $('vUrl').value = (cfg.apkUrl || '').startsWith('http') ? cfg.apkUrl : '';
+
+  if (cfg.broadcast && typeof cfg.broadcast === 'object') {
+    $('bTitle').value = cfg.broadcast.title || '';
+    $('bText').value = cfg.broadcast.text || '';
+    $('bUrl').value = cfg.broadcast.url || '';
+  }
+  if (cfg.banner && typeof cfg.banner === 'object') {
+    $('bnText').value = cfg.banner.text || '';
+    $('bnUrl').value = cfg.banner.url || '';
+  } else if (typeof cfg.banner === 'string') {
+    $('bnText').value = cfg.banner;
+  }
+  $('nText').value = cfg.notice || '';
+}
+
+async function loadReleases() {
+  try {
+    const list = await apiJson('GET', `/repos/${OWNER}/${REPO}/releases?per_page=10`);
+    if (!list.length) { $('releases').textContent = 'لا توجد إصدارات بعد'; return; }
+    let dl = 0;
+    $('releases').innerHTML = list.map((r) => {
+      const assets = (r.assets || []).map((a) => {
+        dl = Math.max(dl, a.download_count || 0);
+        return `<div class="rel"><span class="mono">${a.name}</span>
+          <span>${(a.download_count || 0).toLocaleString('ar')} تحميل</span></div>`;
+      }).join('');
+      return `<div style="margin-bottom:10px">
+        <div class="rel"><span class="tag">${r.tag_name}</span>
+        <span style="color:var(--muted)">${new Date(r.published_at).toLocaleDateString('ar')}</span></div>${assets}</div>`;
+    }).join('');
+    $('sDownloads').textContent = dl.toLocaleString('ar');
+  } catch (e) {
+    $('releases').textContent = 'تعذر تحميل الإحصاءات: ' + e.message;
+  }
+}
+
+async function ensureRelease(tag, name, body) {
+  let res = await gh('GET', `/repos/${OWNER}/${REPO}/releases/tags/${encodeURIComponent(tag)}`);
+  if (res.ok) return res.json();
+  return apiJson('POST', `/repos/${OWNER}/${REPO}/releases`, {
+    tag_name: tag, name: 'RaxX ' + name, body: body || ''
+  });
+}
+
+function uploadAsset(releaseId, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `https://uploads.github.com/repos/${OWNER}/${REPO}/releases/${releaseId}/assets?name=${encodeURIComponent(file.name)}`);
+    xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+    xhr.setRequestHeader('Content-Type', 'application/vnd.android.package-archive');
+    xhr.setRequestHeader('Accept', 'application/vnd.github+json');
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try { resolve(JSON.parse(xhr.responseText)); } catch (e) { reject(new Error('رد غير متوقع')); }
+      } else {
+        reject(new Error('رفع الملف فشل (' + xhr.status + '): ' + xhr.responseText.slice(0, 160)));
+      }
+    };
+    xhr.onerror = () => reject(new Error('فشل شبكة/CORS أثناء رفع الملف'));
+    xhr.send(file);
+  });
+}
+
+async function publish() {
+  const code = parseInt($('vCode').value, 10);
+  const name = $('vName').value.trim();
+  const force = $('vForce').checked;
+  const msg = $('vMsg').value.trim();
+  const file = $('vFile').files[0];
+  let apkUrl = $('vUrl').value.trim() || cfg.apkUrl || '';
+  if (!code || !name) { toast('أدخل رقم الإصدار واسمه'); return; }
+  if (!file && !apkUrl) { toast('اختر ملف APK أو الصق رابط التحميل'); return; }
+
+  const btn = $('publishBtn');
+  btn.disabled = true;
+  try {
+    if (file) {
+      const tag = 'v' + code;
+      const rel = await ensureRelease(tag, name, msg);
+      for (const a of (rel.assets || [])) {
+        if (a.name === file.name) {
+          await gh('DELETE', `/repos/${OWNER}/${REPO}/releases/assets/${a.id}`);
+        }
+      }
+      $('vBarWrap').hidden = false;
+      $('vBar').style.width = '2%';
+      const asset = await uploadAsset(rel.id, file, (p) => {
+        $('vBar').style.width = Math.max(2, Math.round(p * 100)) + '%';
+      });
+      $('vBar').style.width = '100%';
+      apkUrl = asset.browser_download_url;
+    }
+    await saveConfig({
+      latestVersionCode: code,
+      latestVersionName: name,
+      apkUrl: apkUrl,
+      force: force,
+      message: msg || ('تحديث ' + name),
+      updatedAt: Math.floor(Date.now() / 1000)
+    }, 'release ' + name);
+    loadReleases();
+    toast('تم نشر الإصدار ' + name + ' للجميع 🚀');
+  } catch (e) {
+    toast('فشل النشر: ' + e.message, 5000);
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => { $('vBarWrap').hidden = true; $('vBar').style.width = '0'; }, 1200);
+  }
+}
+
+function bind() {
+  $('loginBtn').onclick = () => { token = $('token').value.trim(); login(); };
+  $('token').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('loginBtn').click(); });
+  $('logoutBtn').onclick = () => logout();
+
+  $('publishBtn').onclick = publish;
+
+  $('bSendBtn').onclick = async () => {
+    const text = $('bText').value.trim();
+    if (!text) { toast('اكتب نص الرسالة'); return; }
+    try {
+      await saveConfig({
+        broadcast: {
+          id: 'b' + Date.now(),
+          title: $('bTitle').value.trim() || 'رسالة من راكس',
+          text: text,
+          url: $('bUrl').value.trim()
+        },
+        updatedAt: Math.floor(Date.now() / 1000)
+      }, 'broadcast');
+      toast('تم إرسال الرسالة للجميع 💬');
+    } catch (e) { toast('فشل الإرسال: ' + e.message); }
+  };
+
+  $('bnSaveBtn').onclick = async () => {
+    const text = $('bnText').value.trim();
+    try {
+      await saveConfig({
+        banner: { text: text, url: $('bnUrl').value.trim() },
+        bannerUrl: $('bnUrl').value.trim(),
+        updatedAt: Math.floor(Date.now() / 1000)
+      }, 'banner');
+      toast(text ? 'تم تثبيت الشريط ✓' : 'تم إزالة الشريط');
+    } catch (e) { toast('فشل: ' + e.message); }
+  };
+  $('bnClearBtn').onclick = async () => {
+    try {
+      await saveConfig({ banner: '', bannerUrl: '', updatedAt: Math.floor(Date.now() / 1000) }, 'banner clear');
+      $('bnText').value = ''; $('bnUrl').value = '';
+    } catch (e) { toast('فشل: ' + e.message); }
+  };
+
+  $('nSendBtn').onclick = async () => {
+    const text = $('nText').value.trim();
+    try {
+      await saveConfig({ notice: text, updatedAt: Math.floor(Date.now() / 1000) }, 'notice');
+      toast(text ? 'تم نشر الإشعار ✓' : 'تم مسح الإشعار');
+    } catch (e) { toast('فشل: ' + e.message); }
+  };
+  $('nClearBtn').onclick = async () => {
+    try {
+      await saveConfig({ notice: '', updatedAt: Math.floor(Date.now() / 1000) }, 'notice clear');
+      $('nText').value = '';
+    } catch (e) { toast('فشل: ' + e.message); }
+  };
+
+  $('enableBtn').onclick = async () => {
+    try {
+      await saveConfig({ enabled: true, updatedAt: Math.floor(Date.now() / 1000) }, 'enable');
+      toast('تم تشغيل التطبيق للجميع ▶');
+    } catch (e) { toast('فشل: ' + e.message); }
+  };
+  $('disableBtn').onclick = async () => {
+    if (!confirm('إيقاف التطبيق لكل المستخدمين؟')) return;
+    const msg = $('killMsg').value.trim() || 'تم إيقاف التطبيق مؤقتًا من الإدارة.';
+    try {
+      await saveConfig({ enabled: false, message: msg, updatedAt: Math.floor(Date.now() / 1000) }, 'disable');
+      toast('تم إيقاف التطبيق للجميع ⏸');
+    } catch (e) { toast('فشل: ' + e.message); }
+  };
+}
+
+bind();
+if (token) { $('token').value = token; login(false); } else { net(false, 'غير متصل'); }
+</script>
+</body>
+</html>
