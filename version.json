@@ -1,13 +1,13 @@
 {
-  "enabled": false,
+  "enabled": true,
   "latestVersionCode": 79,
   "latestVersionName": "4.3.1",
   "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v79/RaxX_v35.apk",
   "force": false,
   "message": "تم إيقاف التطبيق مؤقتًا من الإدارة.",
-  "notice": "",
+  "notice": "راكس يحبك لا تنسى تدعمه",
   "banner": "",
   "bannerUrl": "",
-  "updatedAt": 1796733249,
+  "updatedAt": 1796733288,
   "probe": "p1796730861"
 }
