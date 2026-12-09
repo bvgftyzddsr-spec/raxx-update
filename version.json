@@ -1,13 +1,13 @@
 {
   "enabled": true,
-  "latestVersionCode": 79,
-  "latestVersionName": "4.3.1",
-  "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v79/RaxX_v35.apk",
+  "latestVersionCode": 85,
+  "latestVersionName": "4.3.2",
+  "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v85/RaxX_v42.apk",
   "force": false,
-  "message": "رسالة من راكس المطور\nحملو اخر اصدار 4.3.2\nتم كل كثير مشاكل ❤️👇",
-  "notice": "رسالة من المطور راكس\n⚠️ وقفو لعب جميع ملفات ببجي انتظرو تحديث V5 لملف التفعيلات خليك مشترك في قناة راكس ⚠️",
+  "message": "التحسينات تم تقوية الحماية تم حل بعض المشاكل بس خلي الصيغة حلو وانشر",
+  "notice": "",
   "banner": "",
   "bannerUrl": "",
-  "updatedAt": 1796843810,
+  "updatedAt": 1796844382,
   "probe": "p1796730861"
 }
