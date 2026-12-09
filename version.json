@@ -3,11 +3,11 @@
   "latestVersionCode": 85,
   "latestVersionName": "4.3.2",
   "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v85/RaxX_v42.apk",
-  "force": false,
+  "force": true,
   "message": "يلا شباب حملو ذي النسخه\nتحديث إجباري",
   "notice": "",
   "banner": "",
   "bannerUrl": "",
-  "updatedAt": 1796844668,
+  "updatedAt": 1796844813,
   "probe": "p1796730861"
 }
