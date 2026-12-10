@@ -1,13 +1,13 @@
 {
   "enabled": true,
-  "latestVersionCode": 85,
-  "latestVersionName": "4.3.2",
-  "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v85/RaxX_v42.apk",
+  "latestVersionCode": 86,
+  "latestVersionName": "4.3.3",
+  "apkUrl": "https://github.com/bvgftyzddsr-spec/raxx-update/releases/download/v86/RaxX_v43.apk",
   "force": true,
-  "message": "يلا شباب حملو ذي النسخه\nتحديث إجباري",
+  "message": "رسالة من المطور راكس — تحديث إجباري\nعندما تقوم بتثبيت النسخة الجديدة 4.3.3 احذف النسخة القديمة، بعد ذلك قم بتثبيت النسخة الجديدة.",
   "notice": "",
   "banner": "",
   "bannerUrl": "",
-  "updatedAt": 1796844813,
+  "updatedAt": 1796920129,
   "probe": "p1796730861"
 }
